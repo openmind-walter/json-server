@@ -27,3 +27,4 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 http = "1.1.0"
 http-body-util = "0.1.1"
 handlebars = "5.1.2"
+tokio-stream = { version = "0.1.15", features = ["full"] }

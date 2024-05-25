@@ -16,16 +16,65 @@ use http::HeaderValue;
 use serde_json::json;
 use serde_json::Value;
 use std::collections::HashMap;
-use std::fs;
 use std::sync::Arc;
+use tokio::fs;
+use tokio::fs::DirEntry;
+use tokio_stream::StreamExt;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 
 use handlebars::Handlebars;
 use http::StatusCode;
 use std::net::SocketAddr;
+use tokio_stream::wrappers::ReadDirStream;
 
 pub struct AppState {
     env: Config,
+}
+
+async fn list_txt_files(State(app_state): State<Arc<AppState>>) -> impl IntoResponse {
+    // Define the directory to search
+    let dir_path = &app_state.env.json_dir; // Replace with the directory you want to search
+                                            // Read the directory contents
+    match fs::read_dir(dir_path).await {
+        Ok(read_dir) => {
+            // Wrap the read_dir stream to handle it asynchronously
+            let mut txt_files = Vec::new();
+            let mut dir_stream = ReadDirStream::new(read_dir);
+
+            // Iterate over the directory entries
+            while let Some(entry) = dir_stream.next().await {
+                match entry {
+                    Ok(entry) => {
+                        if let Ok(file_type) = entry.file_type().await {
+                            if file_type.is_file() {
+                                if let Some(file_name) = entry.file_name().to_str() {
+                                    if file_name.ends_with(".response") {
+                                        txt_files.push(file_name.to_string());
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        // Handle the error if needed
+                        eprintln!("Error reading directory entry: {:?}", e);
+                    }
+                }
+            }
+
+            // Respond with the list of .txt files
+            Json(json!({ "txt_files": txt_files })).into_response()
+        }
+        Err(e) => {
+            // Handle the error if the directory could not be read
+            eprintln!("Error reading directory: {:?}", e);
+            (
+                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+                Json(json!({ "error": "Failed to read directory" })),
+            )
+                .into_response()
+        }
+    }
 }
 
 async fn serve_file_with_body(
@@ -39,7 +88,7 @@ async fn serve_file_with_body(
     let handlebars = Handlebars::new();
     let mut all_params: HashMap<String, String> = HashMap::new();
     all_params.extend(query_params.clone());
-    match fs::read_to_string(&file_path) {
+    match fs::read_to_string(&file_path).await {
         Ok(file_content) => {
             if let Some(Json(ref body)) = body {
                 if let Value::Object(map) = body {
@@ -117,6 +166,7 @@ async fn main() {
         .allow_headers([AUTHORIZATION, ACCEPT, CONTENT_TYPE]);
 
     let app = Router::new()
+        .route("/list", get(list_txt_files))
         .route("/:endpoint", get(serve_file_with_body))
         .route("/:endpoint", post(serve_file_with_body))
         .with_state(app_state)
