@@ -1,4 +1,4 @@
 ./build.sh
-docker tag api:latest wprabhakar/json-server:latest
+docker tag json-server:latest wprabhakar/json-server:latest
 docker push wprabhakar/json-server:latest
 
