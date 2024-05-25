@@ -9,8 +9,7 @@ Based on the endpoint path ( in the below example it is /test ), the response fi
 ```
 # with debug query parameter
 curl -H "Content-Type: application/json" -XGET 'http://localhost:8080/test?mid=123&debug=Y' -d '{"response_code": 200}'
-{"results":"[ { \"abcd\": \"def\", \"marketId\": \"123\", \"resp_code\": 200 }]"}
-
+{"body":{"response_cde":200},"query_params":{"debug":"","mid":"123"},"results":"[ { \"abcd\": \"def\", \"marketId\": \"123\", \"resp_code\":  }]"}
 
 # without debug query parameter
 curl -H "Content-Type: application/json" -XGET 'http://localhost:8080/test?mid=123' -d '{"response_code": 200}'
