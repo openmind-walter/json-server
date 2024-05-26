@@ -9,6 +9,6 @@ services:
     environment:
       SERVER_PORT: 8080
       JSON_DIR: /tmp
-      ALLOWED_ORIGINS=http://localhost:4200,http://localhost,https://admin.aggregator.club
+      ALLOWED_ORIGINS: http://localhost:4200,http://localhost,https://admin.aggregator.club
     volumes:
       - ${PWD}:/tmp
