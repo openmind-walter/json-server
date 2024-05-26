@@ -18,5 +18,5 @@ curl -H "Content-Type: application/json" -XGET 'http://localhost:8080/test?mid=1
 
 ```
 # Get list of paths configured
-curl -vvv http://localhost:8080/paths
+curl -vvv http://localhost:8080
 ```

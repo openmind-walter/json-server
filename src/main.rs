@@ -34,6 +34,7 @@ pub struct AppState {
 
 async fn list_responses(State(app_state): State<Arc<AppState>>) -> impl IntoResponse {
     // Define the directory to search
+    println!("In list");
     let dir_path = &app_state.env.json_dir; // Replace with the directory you want to search
                                             // Read the directory contents
     match fs::read_dir(dir_path).await {
@@ -155,26 +156,20 @@ async fn main() {
 
     tracing_subscriber::fmt().with_target(true).compact().init();
 
+    let allowed_origins = config
+        .allowed_origins
+        .split(',')
+        .map(|origin| origin.trim().parse::<HeaderValue>().unwrap())
+        .collect::<Vec<_>>();
+
     let cors = CorsLayer::new()
-        .allow_origin(AllowOrigin::list([
-            "http://localhost:4200".parse::<HeaderValue>().unwrap(),
-            "http://localhost".parse::<HeaderValue>().unwrap(),
-            "https://admin.aggregator.club"
-                .parse::<HeaderValue>()
-                .unwrap(),
-            "https://mobile.aggregator.club"
-                .parse::<HeaderValue>()
-                .unwrap(),
-            "https://deskttop.aggregator.club"
-                .parse::<HeaderValue>()
-                .unwrap(),
-        ]))
+        .allow_origin(AllowOrigin::list(allowed_origins))
         .allow_credentials(true) // Allow credentials
         .allow_methods([Method::GET, Method::POST])
         .allow_headers([AUTHORIZATION, ACCEPT, CONTENT_TYPE]);
 
     let app = Router::new()
-        .route("/paths", get(list_responses))
+        .route("/", get(list_responses))
         .route("/:endpoint", get(serve_file_with_body))
         .route("/:endpoint", post(serve_file_with_body))
         .with_state(app_state)
