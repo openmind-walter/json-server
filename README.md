@@ -15,3 +15,8 @@ curl -H "Content-Type: application/json" -XGET 'http://localhost:8080/test?mid=1
 curl -H "Content-Type: application/json" -XGET 'http://localhost:8080/test?mid=123' -d '{"response_code": 200}'
 [ { "abcd": "def", "marketId": "123", "resp_code": 200 }]
 ```
+
+```
+# Get list of paths configured
+curl -vvv http://localhost:8080/paths
+```

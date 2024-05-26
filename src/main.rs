@@ -1,5 +1,6 @@
 mod config;
-use axum::extract::Path;
+use std::path::Path;
+// use axum::extract::Path;
 use axum::extract::Query;
 use axum::extract::State;
 use axum::http::{
@@ -31,14 +32,14 @@ pub struct AppState {
     env: Config,
 }
 
-async fn list_txt_files(State(app_state): State<Arc<AppState>>) -> impl IntoResponse {
+async fn list_responses(State(app_state): State<Arc<AppState>>) -> impl IntoResponse {
     // Define the directory to search
     let dir_path = &app_state.env.json_dir; // Replace with the directory you want to search
                                             // Read the directory contents
     match fs::read_dir(dir_path).await {
         Ok(read_dir) => {
             // Wrap the read_dir stream to handle it asynchronously
-            let mut txt_files = Vec::new();
+            let mut files = Vec::new();
             let mut dir_stream = ReadDirStream::new(read_dir);
 
             // Iterate over the directory entries
@@ -49,8 +50,15 @@ async fn list_txt_files(State(app_state): State<Arc<AppState>>) -> impl IntoResp
                             if file_type.is_file() {
                                 if let Some(file_name) = entry.file_name().to_str() {
                                     if file_name.ends_with(".response") {
-                                        txt_files.push(file_name.to_string());
+                                        if let Some(stem) = Path::new(file_name).file_stem() {
+                                            if let Some(stem_str) = stem.to_str() {
+                                                files.push(stem_str.to_string());
+                                            }
+                                        }
                                     }
+                                    // if file_name.ends_with(".response") {
+                                    //     files.push(file_name.to_string());
+                                    // }
                                 }
                             }
                         }
@@ -63,7 +71,7 @@ async fn list_txt_files(State(app_state): State<Arc<AppState>>) -> impl IntoResp
             }
 
             // Respond with the list of .txt files
-            Json(json!({ "txt_files": txt_files })).into_response()
+            Json(json!({ "paths": files })).into_response()
         }
         Err(e) => {
             // Handle the error if the directory could not be read
@@ -79,7 +87,7 @@ async fn list_txt_files(State(app_state): State<Arc<AppState>>) -> impl IntoResp
 
 async fn serve_file_with_body(
     State(app_state): State<Arc<AppState>>,
-    Path(endpoint): Path<String>,
+    axum::extract::Path(endpoint): axum::extract::Path<String>,
     Query(query_params): Query<HashMap<String, String>>,
     body: Option<Json<Value>>,
 ) -> impl IntoResponse {
@@ -166,7 +174,7 @@ async fn main() {
         .allow_headers([AUTHORIZATION, ACCEPT, CONTENT_TYPE]);
 
     let app = Router::new()
-        .route("/list", get(list_txt_files))
+        .route("/paths", get(list_responses))
         .route("/:endpoint", get(serve_file_with_body))
         .route("/:endpoint", post(serve_file_with_body))
         .with_state(app_state)
