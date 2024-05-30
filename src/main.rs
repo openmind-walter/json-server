@@ -1,5 +1,6 @@
 mod config;
 use std::path::Path;
+use std::process;
 // use axum::extract::Path;
 use axum::extract::Query;
 use axum::extract::State;
@@ -170,6 +171,7 @@ async fn main() {
 
     let app = Router::new()
         .route("/", get(list_responses))
+        .route("/restart", get(exit_handler))
         .route("/:endpoint", get(serve_file_with_body))
         .route("/:endpoint", post(serve_file_with_body))
         .with_state(app_state)
@@ -189,4 +191,9 @@ async fn main() {
     tracing::debug!("listening on {:?}", listener);
     println!("🚀 Server {}", addr);
     axum::serve(listener, app).await.unwrap()
+}
+
+async fn exit_handler() {
+    println!("Restarting...");
+    process::exit(0);
 }
