@@ -9,6 +9,8 @@ steps:
   - bash: |
       repository_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
       echo "##vso[task.setvariable variable=REPOSITORY_NAME]$repository_name"
+      set COMMIT_ID=$(Build.SourceVersion)
+      set SHORT_COMMIT= %COMMIT_ID:~0,7%
     displayName: 'Extract Repository Name'
   - task: Bash@3
     inputs:
@@ -23,4 +25,4 @@ steps:
       sourceImageName: '$(REPOSITORY_NAME)'
       sourceImageTag: 'latest'
       repositoryName: '$(REPOSITORY_NAME)'
-      pushTag: $(Build.SourceBranchName)-$(Build.SourceVersion).Substring(0, 7)
+      pushTag: $(Build.SourceBranchName)-$(SHORT_COMMIT)
