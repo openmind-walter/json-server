@@ -9,6 +9,11 @@ variables:
   SHORT_COMMIT: ${BUILD_SOURCEVERSION:0:7}
 
 steps:
+  - script: |
+      # Get the short commit ID
+      SHORT_COMMIT_ID=$(git rev-parse --short HEAD)      
+      echo "##vso[task.setvariable variable=SHORT_COMMIT_ID]$SHORT_COMMIT_ID"
+    displayName: 'Get Short Commit ID'
   # - bash: |
   #     repository_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
   #     # set COMMIT_ID=$(Build.SourceVersion):0,7
@@ -31,4 +36,6 @@ steps:
       sourceImageName: '$(REPOSITORY_NAME)'
       sourceImageTag: 'latest'
       repositoryName: '$(REPOSITORY_NAME)'
-      pushTag: $(Build.SourceBranchName)-$(SHORT_COMMIT)
+      tags: |
+        latest
+        $(Build.SourceBranchName)-$(SHORT_COMMIT_ID)
