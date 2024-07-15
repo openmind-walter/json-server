@@ -22,13 +22,10 @@ steps:
         ./build.sh
   - task: ECRPushImage@1
     inputs:
-      awsCredentials: 'dev-aws'
+      awsCredentials: 'scratch-aws'
       regionName: 'eu-west-1'
       imageSource: 'imagename'
       sourceImageName: '$(REPOSITORY_NAME)'
       sourceImageTag: 'latest'
       repositoryName: '$(REPOSITORY_NAME)'
-      pushTag: |
-        latest
-        $(Build.SourceBranchName)-$(SHORT_COMMIT)
-        $(Build.BuildId)
+      pushTag: $(Build.SourceBranchName)-$(SHORT_COMMIT)-$(Build.BuildId)
