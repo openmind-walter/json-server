@@ -3,6 +3,10 @@ trigger:
   branches:
     include:
       - '*'
+pr:
+  branches:
+    exclude:
+      - '*'
 
 pool:
   vmImage: 'ubuntu-latest'
@@ -16,16 +20,13 @@ steps:
       echo "##vso[task.setvariable variable=SHORT_COMMIT]$SHORT_COMMIT"
       repository_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
       echo "##vso[task.setvariable variable=REPOSITORY_NAME]$repository_name"
-      # echo "##vso[task.setvariable variable=awsCredentials]$(if [ $(Build.SourceBranchName) == 'main' ]; then echo 'dev-aws'; else echo 'scratch-aws'; fi)"
     displayName: 'Find short commit hash and set AWS Credentials'
   - task: Bash@3
     inputs:
       targetType: 'inline'
       script: |
-        repository_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
-        echo "Test $(SHORT_COMMIT)"
         ./build.sh
-  - ${{ if ne(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+  - ${{ if ne(variables['isMain'], 'true') }}:
     - task: ECRPushImage@1
       inputs:
         awsCredentials: 'scratch-aws'
@@ -35,7 +36,7 @@ steps:
         sourceImageTag: 'latest'
         repositoryName: '$(REPOSITORY_NAME)'
         pushTag: $(Build.SourceBranchName)-$(SHORT_COMMIT)-$(Build.BuildId)
-  - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+  - ${{ if eq(variables['isMain'], 'true') }}:
     - task: ECRPushImage@1
       inputs:
         awsCredentials: 'dev-aws'
