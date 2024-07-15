@@ -9,17 +9,26 @@ variables:
   SHORT_COMMIT: ${BUILD_SOURCEVERSION:0:7}
 
 steps:
-  - bash: |
-      echo "##vso[task.setvariable variable=S_COMMIT_ID;]echo $(git rev-parse --short HEAD)"
-      echo "$(S_COMMIT_ID)"
-    displayName: 'Get Short Commit ID'
-  - bash: |
-      repository_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
-      SC=$(echo $(Build.SourceVersion) | cut -c -7
-      echo "##vso[task.setvariable variable=SHORT_COMMIT;]$(SC)"
-      echo "Repo: $(repository_name)"
-      echo "SC: $(SHORT_COMMIT)"
-    displayName: 'Extract Repository Name'
+  # - bash: |
+  #     echo "##vso[task.setvariable variable=S_COMMIT_ID;]echo $(git rev-parse --short HEAD)"
+  #     echo "Test S_COMMIT_ID"
+  #   displayName: 'Get Short Commit ID'      
+  # - bash: |
+  #     printenv
+  #     repository_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
+  #     SC=$(echo $(Build.SourceVersion) | cut -c -7
+  #     echo "##vso[task.setvariable variable=SHORT_COMMIT;]$(SC)"
+  #     echo "Repo: $(repository_name)"
+  #     echo "SC: $(SHORT_COMMIT)"
+  #   displayName: 'Extract Repository Name'
+  - task: Bash@3
+    inputs:
+      targetType: 'inline'
+      script: |
+        printenv
+        echo "##vso[task.setvariable variable=S_COMMIT_ID;]echo $(git rev-parse --short HEAD)"
+        printenv
+        echo "Test $(S_COMMIT_ID)"
   - task: Bash@3
     inputs:
       targetType: 'inline'
