@@ -26,7 +26,7 @@ steps:
       targetType: 'inline'
       script: |
         ./build.sh
-  - ${{ if ne(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+  - ${{ if ne(variables['isMain'], 'true') }}:
     - task: ECRPushImage@1
       inputs:
         awsCredentials: 'scratch-aws'
@@ -36,7 +36,7 @@ steps:
         sourceImageTag: 'latest'
         repositoryName: '$(REPOSITORY_NAME)'
         pushTag: $(Build.SourceBranchName)-$(SHORT_COMMIT)-$(Build.BuildId)
-  - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+  - ${{ if eq(variables['isMain'], 'true') }}:
     - task: ECRPushImage@1
       inputs:
         awsCredentials: 'dev-aws'
