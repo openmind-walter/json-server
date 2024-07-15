@@ -1,12 +1,14 @@
 
 trigger:
-- main
+  branches:
+    include:
+      - '*'
 
 pool:
   vmImage: 'ubuntu-latest'
 
-# variables:
-#   SHORT_COMMIT: $(git rev-parse --short HEAD)
+variables:
+  isMain: $[eq(variables['Build.SourceBranchName'], 'main')]
 
 steps:
   - script: |
@@ -14,7 +16,8 @@ steps:
       echo "##vso[task.setvariable variable=SHORT_COMMIT]$SHORT_COMMIT"
       repository_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
       echo "##vso[task.setvariable variable=REPOSITORY_NAME]$repository_name"
-    displayName: 'Get short commit hash'
+      # echo "##vso[task.setvariable variable=awsCredentials]$(if [ $(Build.SourceBranchName) == 'main' ]; then echo 'dev-aws'; else echo 'scratch-aws'; fi)"
+    displayName: 'Find short commit hash and set AWS Credentials'
   - task: Bash@3
     inputs:
       targetType: 'inline'
@@ -22,12 +25,23 @@ steps:
         repository_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
         echo "Test $(SHORT_COMMIT)"
         ./build.sh
-  - task: ECRPushImage@1
-    inputs:
-      awsCredentials: 'scratch-aws'
-      regionName: 'eu-west-1'
-      imageSource: 'imagename'
-      sourceImageName: '$(REPOSITORY_NAME)'
-      sourceImageTag: 'latest'
-      repositoryName: '$(REPOSITORY_NAME)'
-      pushTag: $(Build.SourceBranchName)-$(SHORT_COMMIT)-$(Build.BuildId)
+  - ${{ if ne(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+    - task: ECRPushImage@1
+      inputs:
+        awsCredentials: 'scratch-aws'
+        regionName: 'eu-west-1'
+        imageSource: 'imagename'
+        sourceImageName: '$(REPOSITORY_NAME)'
+        sourceImageTag: 'latest'
+        repositoryName: '$(REPOSITORY_NAME)'
+        pushTag: $(Build.SourceBranchName)-$(SHORT_COMMIT)-$(Build.BuildId)
+  - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+    - task: ECRPushImage@1
+      inputs:
+        awsCredentials: $(awsCredentials)
+        regionName: 'eu-west-1'
+        imageSource: 'imagename'
+        sourceImageName: '$(REPOSITORY_NAME)'
+        sourceImageTag: 'latest'
+        repositoryName: '$(REPOSITORY_NAME)'
+        pushTag: $(Build.SourceBranchName)-$(SHORT_COMMIT)-$(Build.BuildId)
