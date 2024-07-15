@@ -38,7 +38,7 @@ steps:
   - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:
     - task: ECRPushImage@1
       inputs:
-        awsCredentials: $(awsCredentials)
+        awsCredentials: 'dev-aws'
         regionName: 'eu-west-1'
         imageSource: 'imagename'
         sourceImageName: '$(REPOSITORY_NAME)'
