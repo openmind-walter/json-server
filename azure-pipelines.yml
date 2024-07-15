@@ -6,7 +6,7 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  SHORT_COMMIT: ${BUILD_SOURCEVERSION:0:7}
+  SHORT_COMMIT: $(git rev-parse --short HEAD)
 
 steps:
   # - bash: |
