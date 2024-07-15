@@ -3,6 +3,10 @@ trigger:
   branches:
     include:
       - '*'
+pr:
+  branches:
+    exclude:
+      - '*'
 
 pool:
   vmImage: 'ubuntu-latest'
@@ -21,8 +25,6 @@ steps:
     inputs:
       targetType: 'inline'
       script: |
-        # repository_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
-        # echo "Test $(SHORT_COMMIT)"
         ./build.sh
   - ${{ if ne(variables['Build.SourceBranch'], 'refs/heads/main') }}:
     - task: ECRPushImage@1
